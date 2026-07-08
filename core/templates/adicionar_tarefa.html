@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Adicionar Tarefa{% endblock %}
+
+{% block content %}
+    <div class="table-section">
+        <h2 style="margin-bottom: 20px;">Adicionar Nova Tarefa</h2>
+        
+        <form method="post" action="{% url 'adicionar_tarefa' %}" class="form-group">
+            {% csrf_token %}
+            <input type="text" name="titulo" placeholder="Digite o título da tarefa..." required autofocus>
+            <button type="submit" class="btn btn-primary">➕ Adicionar</button>
+            <a href="{% url 'lista_tarefas' %}" class="btn btn-secondary">⬅️ Voltar</a>
+        </form>
+    </div>
+{% endblock %}

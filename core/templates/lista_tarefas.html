@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Minha To-Do List{% endblock %}
+
+{% block content %}
+    <div class="form-section">
+        <form method="post" action="{% url 'adicionar_tarefa' %}" class="form-group">
+            {% csrf_token %}
+            <input type="text" name="titulo" placeholder="Adicionar nova tarefa..." required>
+            <button type="submit" class="btn btn-primary">➕ Adicionar</button>
+        </form>
+    </div>
+
+    <div class="table-section">
+        {% if tarefas %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarefa</th>
+                        <th>Status</th>
+                        <th>Data de Criação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tarefa in tarefas %}
+                        <tr>
+                            <td>
+                                <strong>{{ tarefa.titulo }}</strong>
+                            </td>
+                            <td>
+                                {% if tarefa.concluida %}
+                                    <span class="status-badge status-completed">✅ Concluída</span>
+                                {% else %}
+                                    <span class="status-badge status-pending">⏳ Pendente</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ tarefa.criado_em|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{% url 'editar_tarefa' tarefa.id %}" class="btn btn-warning">✏️ Editar</a>
+                                    
+                                    <form method="post" action="{% url 'concluir_tarefa' tarefa.id %}">
+                                        {% csrf_token %}
+                                        {% if tarefa.concluida %}
+                                            <button type="submit" class="btn btn-secondary">↩️ Desmarcar</button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-success">✔️ Concluir</button>
+                                        {% endif %}
+                                    </form>
+                                    
+                                    <form method="post" action="{% url 'excluir_tarefa' tarefa.id %}" onsubmit="return confirm('Tem certeza que deseja excluir esta tarefa?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger">🗑️ Excluir</button>
+                                    </form>  
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <p>📝 Nenhuma tarefa cadastrada.</p>
+                <p>Comece adicionando uma nova tarefa acima!</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+<a href="{% url 'adicionar_tarefa' %}">Adicionar Tarefa</a>
